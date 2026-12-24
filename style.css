@@ -76,9 +76,9 @@ kbd { font: inherit; border: 1px solid rgba(23, 24, 44, .45); border-bottom-widt
 #rank b { margin-left: .7em; font: 400 1.2rem "Zen Antique", serif; }
 
 @media (max-width: 640px) {
-  .title { justify-content: flex-end; padding: 0 6vw 6.4rem; background: linear-gradient(rgba(8, 10, 23, 0) 20%, rgba(8, 10, 23, .9) 62%); gap: 1.1rem; }
+  .title { justify-content: flex-end; padding: 0 6vw max(1.6rem, env(safe-area-inset-bottom)); background: linear-gradient(rgba(8, 10, 23, 0) 20%, rgba(8, 10, 23, .9) 62%); gap: 1.1rem; }
   .title h1 { font-size: min(21.5vw, 6.6rem); }
-  .title .origin { left: 6vw; right: 6vw; }
+  .title .origin { position: static; margin-top: .3rem; line-height: 1.6; }
   .menu, .menu .b { width: 100%; } .menu { gap: .6rem; }
   .res { padding: 1.4rem 1.2rem; } .res .cols { grid-template-columns: 1fr; gap: 1rem; }
   .card { padding: 1rem; } .res h2 { font-size: 1.95rem; }
