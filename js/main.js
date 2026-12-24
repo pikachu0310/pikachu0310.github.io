@@ -59,7 +59,7 @@ function title() {
     <p>${touch ? 'タップ' : 'クリック'}してから2秒後に、レーザーが出る。<br>相手の動きを読んで、先に置く。</p>
     ${n ? `<ol class="path" aria-label="七人の相手">${FOES.map((f, i) => `<li class="${i < n ? 'done' : i === n ? 'now' : ''}" style="${vars(f.hue, f.sat)}">${i <= n ? `<button data-a="pick" data-i="${i}" aria-label="${f.name}" title="${f.name}"></button>` : ''}</li>`).join('')}</ol>` : ''}
     <div class="menu"><button class="b main" data-a="go">${n === 0 ? 'はじめる' : n >= 7 ? 'よみびとと、もう一度' : `つづき — ${next.name}`}</button>${n ? '<button class="b" data-a="brawl">大乱闘 90秒</button>' : ''}<button class="b" data-a="hue"><span class="dot" style="${vars(store.hue)}"></span>色を変える</button></div>
-    <p class="origin">2023年4月に30時間で作りかけた<a href="2023/">「未来予知」の予定だった物</a>の、つづき。<br>2019年に作った物のつづき: <a href="danmaku/">三角関数弾幕</a>・<a href="cursor/">カーソルゲーム</a></p></section>`, {
+    <p class="origin">2023年4月に30時間で作りかけた<a href="2023/">「未来予知」の予定だった物</a>の、つづき。</p></section>`, {
     go: () => duel(Math.min(n, 6)), brawl: () => brawl(), pick: b => duel(+b.dataset.i),
     hue: b => { store.hue = (store.hue + 47) % 360; save(); sim.ps[0].hue = store.hue; b.querySelector('.dot').style = vars(store.hue); },
   });
