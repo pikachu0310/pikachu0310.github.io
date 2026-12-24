@@ -1,0 +1,90 @@
+@font-face { font-family: "Zen Antique"; src: url(fonts/antique.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Zen Kaku Gothic New"; src: url(fonts/kaku.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+:root { --ink: #f2ead3; --dim: rgba(242, 234, 211, .66); --line: rgba(242, 234, 211, .32); --gold: #f0d890; --night: #080a17; }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; background: var(--night); color: var(--ink); font: 500 16px/1.7 "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; overscroll-behavior: none; user-select: none; -webkit-user-select: none; touch-action: none; }
+#cv { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+body.play #cv { cursor: none; }
+p, h2, figcaption { word-break: auto-phrase; text-wrap: balance; }
+button, a { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+[hidden] { display: none !important; }
+
+#ui { position: fixed; inset: 0; display: grid; pointer-events: none; }
+#ui > section { grid-area: 1/1; pointer-events: auto; animation: in .45s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes in { from { opacity: 0; } }
+
+/* 表紙 */
+.title { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 6vh max(7vw, env(safe-area-inset-left)) 8vh; gap: 1.6rem; background: radial-gradient(80% 90% at 22% 50%, rgba(8, 10, 23, .82), rgba(8, 10, 23, 0) 100%); }
+.title h1 { font: 400 clamp(4.6rem, min(17vw, 27vh), 13rem)/1 "Zen Antique", serif; letter-spacing: -.02em; position: relative; animation: go 9s linear infinite; }
+/* 題字の2秒先。先に着いて、題字があとから追いつく */
+.title h1::after { content: "未来予知"; position: absolute; left: 0; top: 0; color: transparent; -webkit-text-stroke: 1px rgba(240, 216, 144, .75); animation: ahead 9s linear infinite; pointer-events: none; }
+@keyframes go { 0%, 8% { transform: none; } 30%, 58% { transform: translateX(.22em); } 80%, 100% { transform: none; } }
+@keyframes ahead { 0%, 1% { transform: none; } 8% { transform: translateX(.22em); } 30%, 50% { transform: none; } 58% { transform: translateX(-.22em); } 80%, 100% { transform: none; } }
+.title p { font-size: clamp(1.02rem, 2.4vw, 1.3rem); line-height: 1.75; }
+.menu { display: flex; flex-wrap: wrap; gap: .9rem; margin-top: .4rem; }
+.b { padding: .72em 1.7em; border: 1px solid var(--line); border-radius: 2.4em; background: rgba(8, 10, 23, .62); font-size: 1.06rem; line-height: 1.35; transition: transform .16s, background .16s, border-color .16s; min-height: 48px; }
+.b:hover { border-color: var(--ink); transform: translateX(5px); }
+.b:active { transform: scale(.97); }
+.b.main { background: var(--gold); border-color: var(--gold); color: #17182c; }
+.b.main:hover { background: #fff1bd; }
+.b small { display: block; font-size: .78rem; opacity: .78; }
+.title .origin { position: absolute; left: max(7vw, env(safe-area-inset-left)); bottom: max(1.6rem, env(safe-area-inset-bottom)); font-size: .86rem; color: var(--dim); }
+.origin a { text-underline-offset: .25em; text-decoration-color: var(--line); }
+.path { display: flex; gap: .55rem; list-style: none; padding: 0; align-items: center; }
+.path li { width: 30px; height: 30px; border-radius: 50%; border: 1px dashed var(--line); position: relative; }
+.path li.done { background: var(--c); border: 3px solid var(--e); }
+.path li.now { border: 2px solid var(--gold); }
+.path button { position: absolute; inset: -8px; border-radius: 50%; }
+
+/* 対戦の前 */
+.card { place-self: center; text-align: center; padding: 1.4rem 3rem 1.8rem; background: radial-gradient(closest-side, rgba(8, 10, 23, .93) 45%, rgba(8, 10, 23, 0)); min-width: min(94vw, 720px); min-height: 340px; display: flex; flex-direction: column; justify-content: center; }
+.card .no { color: var(--gold); font-size: 1rem; }
+.card h2, .res h2 { font: 400 clamp(2.9rem, 9vw, 5.4rem)/1.2 "Zen Antique", serif; }
+.card p { font-size: clamp(1.05rem, 3.4vw, 1.35rem); }
+
+/* 結果 */
+.res { place-self: center; width: min(94vw, 760px); max-height: 96vh; overflow: auto; padding: 2rem 2.4rem; background: rgba(9, 11, 26, .93); border: 1px solid var(--line); outline: 1px solid rgba(242, 234, 211, .14); outline-offset: 6px; touch-action: pan-y; }
+.res h2 { font-size: clamp(2.1rem, 6.4vw, 3.5rem); margin-bottom: .5rem; }
+.res .cols { display: grid; grid-template-columns: 1fr 236px; gap: 1.6rem; align-items: center; margin: .6rem 0 1.4rem; }
+.res dl { display: grid; grid-template-columns: auto 1fr; gap: .5rem 1.3rem; align-items: baseline; }
+.res dt { color: var(--dim); }
+.res dd { font: 400 1.75rem/1.2 "Zen Antique", serif; }
+.res dd small { font: 500 .86rem "Zen Kaku Gothic New", sans-serif; color: var(--gold); margin-left: .6em; }
+.res figure { text-align: center; }
+.res figure svg { width: 100%; max-width: 220px; display: block; margin: auto; }
+.res figcaption { font-size: .92rem; line-height: 1.5; margin-top: .3rem; }
+.res table { width: 100%; border-collapse: collapse; margin: .4rem 0 1.3rem; }
+.res td { padding: .42rem .3rem; border-bottom: 1px solid rgba(242, 234, 211, .14); }
+.res td:last-child { text-align: right; font: 400 1.5rem "Zen Antique", serif; }
+.res tr.me td { color: var(--gold); }
+.dot { display: inline-block; width: 18px; height: 18px; border-radius: 50%; background: var(--c); border: 3px solid var(--e); vertical-align: -3px; margin-right: .6em; }
+
+#bar { position: fixed; top: max(.5rem, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; gap: 1rem; align-items: baseline; white-space: nowrap; pointer-events: none; }
+#bar b { font: 400 1.35rem/1.4 "Zen Antique", serif; }
+#bar span { font-size: .9rem; color: var(--dim); }
+#tools { position: fixed; right: max(1rem, env(safe-area-inset-right)); top: max(.45rem, env(safe-area-inset-top)); display: flex; gap: .3rem; z-index: 3; }
+#tools button { font-size: .84rem; color: var(--dim); padding: .4rem .6rem; min-height: 34px; }
+#tools button:hover { color: var(--ink); }
+#guide { position: fixed; left: 50%; bottom: max(4.4vh, 58px); transform: translateX(-50%); background: var(--ink); color: #17182c; padding: .55rem 1.3rem; border-radius: 2em; font-size: clamp(1rem, 2.6vw, 1.2rem); line-height: 1.5; text-align: center; width: max-content; max-width: 94vw; animation: pop .35s cubic-bezier(.2, 1.5, .4, 1); pointer-events: none; }
+@keyframes pop { from { opacity: 0; transform: translate(-50%, 14px); } }
+kbd { font: inherit; border: 1px solid rgba(23, 24, 44, .45); border-bottom-width: 2px; border-radius: 5px; padding: 0 .4em; margin: 0 .1em; }
+#rank { position: fixed; left: max(1rem, env(safe-area-inset-left)); top: 3.4rem; list-style: none; padding: 0; font-size: .92rem; pointer-events: none; text-shadow: 0 0 6px #080a17; }
+#rank li { display: flex; align-items: center; gap: .1rem; }
+#rank li.me { color: var(--gold); }
+#rank b { margin-left: .7em; font: 400 1.2rem "Zen Antique", serif; }
+
+@media (max-width: 640px) {
+  .title { justify-content: flex-end; padding: 0 6vw 6.4rem; background: linear-gradient(rgba(8, 10, 23, 0) 20%, rgba(8, 10, 23, .9) 62%); gap: 1.1rem; }
+  .title h1 { font-size: min(21.5vw, 6.6rem); }
+  .title .origin { left: 6vw; right: 6vw; }
+  .menu, .menu .b { width: 100%; } .menu { gap: .6rem; }
+  .res { padding: 1.4rem 1.2rem; } .res .cols { grid-template-columns: 1fr; gap: 1rem; }
+  .card { padding: 1rem; } .res h2 { font-size: 1.95rem; }
+  #guide { bottom: max(26px, env(safe-area-inset-bottom)); }
+  #bar { top: 2.9rem; }
+  #rank { top: 5rem; display: flex; flex-wrap: wrap; gap: 0 1rem; right: 1rem; }
+}
+@media (max-height: 480px) and (min-width: 641px) { .title { gap: .7rem; padding-top: 2vh; padding-bottom: 3rem; } .title h1 { font-size: 25vh; } .title p { font-size: .95rem; line-height: 1.55; } .res { padding: .9rem 1.4rem; } .res .cols { margin: .2rem 0 .6rem; } #rank { top: 1.2rem; } .title .origin { bottom: .6rem; } .path li { width: 22px; height: 22px; } }
+@media (prefers-reduced-motion: reduce) { .title h1, .title h1::after { animation: none; } }

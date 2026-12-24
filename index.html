@@ -1,16 +1,28 @@
 <!DOCTYPE html>
-<script src="wasm_exec.js"></script>
-<script>
-// Polyfill
-if (!WebAssembly.instantiateStreaming) {
-    WebAssembly.instantiateStreaming = async (resp, importObject) => {
-        const source = await (await resp).arrayBuffer();
-        return await WebAssembly.instantiate(source, importObject);
-    };
-}
-
-const go = new Go();
-WebAssembly.instantiateStreaming(fetch("clientV3.wasm"), go.importObject).then(result => {
-    go.run(result.instance);
-});
-</script>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>未来予知 — 2秒後に当てるレーザーゲーム</title>
+<meta name="description" content="クリックしてから2秒後に、レーザーが出る。相手の動きを読んで、先に置く。ブラウザですぐ遊べます。">
+<meta property="og:title" content="未来予知">
+<meta property="og:description" content="クリックしてから2秒後に、レーザーが出る。相手の動きを読んで、先に置く。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pikachu0310.github.io/">
+<meta property="og:image" content="https://pikachu0310.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#080a17">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/antique.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv" aria-label="ゲームの画面"></canvas>
+<div id="bar" hidden><b id="barName"></b><span id="barNote"></span></div>
+<ol id="rank" hidden></ol>
+<p id="guide" hidden></p>
+<div id="tools"><button id="bSound" aria-label="音">音 あり</button><button id="bQuit" hidden>やめる</button></div>
+<main id="ui"></main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
