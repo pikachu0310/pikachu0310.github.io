@@ -121,7 +121,7 @@ export class View {
     const s = shadow(p), q = p.sh ??= { x: s.x, y: s.y }; q.x += (s.x - q.x) * 0.22; q.y += (s.y - q.y) * 0.22; const dd = Math.hypot(q.x - p.x, q.y - p.y), a = clamp((dd - 30) / 60, 0, 1) * (p === me ? 0.55 : 1); if (a <= 0.02) return;
     c.globalAlpha = a; c.strokeStyle = glow(p, 0.55); c.lineWidth = Math.max(1.4, px); c.setLineDash([1, 11]); c.lineCap = 'round'; const ux = (q.x - p.x) / dd, uy = (q.y - p.y) / dd; line(c, p.x + ux * 30, p.y + uy * 30, q.x - ux * 24, q.y - uy * 24);
     c.setLineDash([5, 6]); c.lineDashOffset = -this.t * 18; c.strokeStyle = glow(p, 0.9); c.beginPath(); c.arc(q.x, q.y, p.size, 0, TAU); c.stroke(); c.setLineDash([]); c.lineDashOffset = 0; c.fillStyle = glow(p, 0.13); c.fill();
-    if (o.tag) { c.globalAlpha = a; label(c, '2秒先', clamp(q.x, 48, W - 48), q.y + (q.y > H - 70 ? -42 : 42), Math.max(17, 12 * px), 1, INK + '.9)'); } c.globalAlpha = 1;
+    if (o.tag) { c.globalAlpha = a; label(c, `${DELAY}秒先`, clamp(q.x, 48, W - 48), q.y + (q.y > H - 70 ? -42 : 42), Math.max(17, 12 * px), 1, INK + '.9)'); } c.globalAlpha = 1;
   }
   aimLine(c, me, px) { const d = Math.hypot(me.lx - me.x, me.ly - me.y); if (d < 30) return; const s = { ox: me.x, oy: me.y, dx: (me.lx - me.x) / d, dy: (me.ly - me.y) / d }, l = reach(s); c.strokeStyle = INK + (me.ammo >= 1 ? '.2)' : '.07)'); c.lineWidth = px; line(c, s.ox + s.dx * 28, s.oy + s.dy * 28, s.ox + s.dx * l, s.oy + s.dy * l); }
   ball(c, sim, p, me, dt, px, o) {

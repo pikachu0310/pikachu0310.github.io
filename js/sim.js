@@ -4,7 +4,8 @@ export let W = 1200, H = 800;        // 部屋の広さ
 export function setRoom(tall) { W = tall ? 800 : 1200; H = tall ? 1200 : 800; }
 export const R = 20;                 // 丸の半径
 export const BEAM = 9;               // レーザーの半分の太さ
-export const DELAY = 2;              // 押してから出るまで。この作品の芯なので変えない
+// 押してから出るまで。ふつうは2秒。?wait=0.8 のように開くと、待ちを変えて遊びくらべられる（記録は残さない）
+export const DELAY = Math.min(2, Math.max(0.3, +new URLSearchParams(globalThis.location?.search ?? (globalThis.process?.env.WAIT ? 'wait=' + process.env.WAIT : '')).get('wait') || 2));
 export const SPEED = 235;            // 2023年の版は毎フレーム4px（毎秒240）
 export const ACCEL = 9;              // 向きを変える効き。小さいほど、すべる
 export const AMMO = 3, RELOAD = 1.05;
@@ -29,7 +30,7 @@ export const shadow = (p, t = DELAY) => ({ x: inX(p.x + p.vx * t), y: inY(p.y + 
 
 export class Sim {
   constructor({ mode = 'duel', reveal = 0.6, time = 0 } = {}) {
-    this.mode = mode; this.base = this.reveal = reveal; this.left = time;
+    this.mode = mode; this.base = this.reveal = Math.min(reveal, DELAY); this.left = time;
     this.t = 0; this.ps = []; this.shots = []; this.ev = []; this.n = 0; this.over = false; this.live = false;
   }
   add(o) {

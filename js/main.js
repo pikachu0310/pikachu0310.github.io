@@ -1,4 +1,4 @@
-import { Sim, Habit, W, H, setRoom, clamp } from './sim.js';
+import { Sim, Habit, W, H, DELAY, setRoom, clamp } from './sim.js';
 import { Bot } from './bots.js';
 import { FOES } from './levels.js';
 import { View, hsv } from './view.js';
@@ -6,7 +6,7 @@ import * as snd from './audio.js';
 
 const $ = s => document.querySelector(s), cv = $('#cv'), ui = $('#ui');
 const KEY = 'mirai-yochi', store = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { /* 残せない所でも遊べる */ } };
+const save = () => { if (DELAY !== 2) return; try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { /* 残せない所でも遊べる */ } };
 store.hue ??= Math.floor(Math.random() * 360); store.done ??= 0; store.best ??= 0; store.lost ??= 0; save();
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -56,7 +56,7 @@ function title() {
   [store.hue, store.hue + 150, store.hue + 255].forEach((hue, i) => bots.push(new Bot(sim.add({ hue: hue % 360, x: W * (0.45 + 0.2 * i), y: H * (0.3 + 0.2 * i) }), { move: 'roam', aim: 'shadow', every: [1.6, 2.6], dodge: 0.8, react: 0.25, miss: 0.08, wait: 0.6 + i })));
   const n = store.done, next = FOES[Math.min(n, 6)];
   const s = panel(`<section class="title"><h1>未来予知</h1>
-    <p>${touch ? 'タップ' : 'クリック'}してから2秒後に、レーザーが出る。<br>相手の動きを読んで、先に置く。</p>
+    <p>${touch ? 'タップ' : 'クリック'}してから${DELAY}秒後に、レーザーが出る。<br>相手の動きを読んで、先に置く。</p>
     ${n ? `<ol class="path" aria-label="七人の相手">${FOES.map((f, i) => `<li class="${i < n ? 'done' : i === n ? 'now' : ''}" style="${vars(f.hue, f.sat)}">${i <= n ? `<button data-a="pick" data-i="${i}" aria-label="${f.name}" title="${f.name}"></button>` : ''}</li>`).join('')}</ol>` : ''}
     <div class="menu"><button class="b main" data-a="go">${n === 0 ? 'はじめる' : n >= 7 ? 'よみびとと、もう一度' : `つづき — ${next.name}`}</button>${n ? '<button class="b" data-a="brawl">大乱闘 90秒</button>' : ''}<button class="b" data-a="hue"><span class="dot" style="${vars(store.hue)}"></span>色を変える</button></div>
     <p class="origin">2023年4月に30時間で作りかけた<a href="2023/">「未来予知」の予定だった物</a>の、つづき。</p></section>`, {
@@ -85,7 +85,7 @@ function duel(i) {
 /** 1人目だけの手ほどき。やってみたら次へ進む */
 function teach() {
   const b = bots[0]; b.next = 1e9; let step = 0, moved = 0, last = { x: me.x, y: me.y }, seen = false;
-  const T = [touch ? '画面をなぞると動く' : '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> か矢印キーで動く', touch ? '撃ちたい所をたたく。レーザーは2秒後に出る' : 'クリックした方へ、2秒後にレーザーが出る', '点線の丸は、2秒後にいそうな所。行き先を撃とう', '★が光ったら、2秒後に来る。線が見えたら、よけよう', null];
+  const T = [touch ? '画面をなぞると動く' : '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> か矢印キーで動く', touch ? `撃ちたい所をたたく。レーザーは${DELAY}秒後に出る` : `クリックした方へ、${DELAY}秒後にレーザーが出る`, `点線の丸は、${DELAY}秒後にいそうな所。行き先を撃とう`, `★が光ったら、${DELAY}秒後に来る。線が見えたら、よけよう`, null];
   const to = n => { step = n; tell(T[n]); }; to(0); let until = 0;
   guide = {
     on(k, e) { if (k === 'shot' && step === 1) to(2); if (k === 'hit' && e.p !== me && step <= 2) { tell('当たり！'); step = 3; b.next = 1.6; } if (k === 'shot2' && !seen) { seen = true; to(3); until = sim.t + 5; } },
@@ -104,7 +104,7 @@ const facts = rec => `<dl><dt>当てた</dt><dd>${me.hitsN}<small>${me.shotsN}�
 
 function result(i, won, rec) {
   document.body.classList.remove('play'); const next = FOES[i + 1];
-  const tip = won ? '' : ({ furiko: '端まで行くと、向きを変える。', gururi: '点線の丸より、少し内側を通る。', tomare: '止まったところは狙い目。でも、2秒は待ってくれない。', futago: '二人を結ぶ線の上には、立たない。', uragiri: '撃ってから、少しして逆へ曲がる。来た道のほうを撃つ。', kagefumi: '近づいて来る。引きつけて、自分の前に置く。', yomibito: 'いつもと違う動きをすると、当てられない。' })[foe.key];
+  const tip = won ? '' : ({ furiko: '端まで行くと、向きを変える。', gururi: '点線の丸より、少し内側を通る。', tomare: `止まったところは狙い目。でも、${DELAY}秒は待ってくれない。`, futago: '二人を結ぶ線の上には、立たない。', uragiri: '撃ってから、少しして逆へ曲がる。来た道のほうを撃つ。', kagefumi: '近づいて来る。引きつけて、自分の前に置く。', yomibito: 'いつもと違う動きをすると、当てられない。' })[foe.key];
   panel(`<section class="res"><h2>${won ? `${foe.name}を読みきった` : `${foe.name}に読まれた`}</h2>${tip ? `<p>${tip}</p>` : ''}<div class="cols">${facts(rec)}${chart()}</div><div class="menu">${won ? `<button class="b main" data-a="next">次は ${next.name}</button><button class="b" data-a="again">もう一度</button>` : '<button class="b main" data-a="again">もう一度</button>'}<button class="b" data-a="home">表紙へ</button></div></section>`, { next: () => duel(i + 1), again: () => duel(i), home: title });
 }
 function ending(rec) {
